@@ -1,0 +1,10 @@
+[
+{"x": 303.8, "y": 3482.2, "cls": "living_street", "haz": "quita"},
+{"x": 305.6, "y": 3496.6, "cls": "living_street", "haz": "quita"},
+{"x": 306.3, "y": 3508.2, "cls": "living_street", "haz": "quita"},
+{"x": 306.7, "y": 3514.5, "cls": "living_street", "haz": "quita"},
+{"x": 307.1, "y": 3521.8, "cls": "living_street", "haz": "quita"},
+{"x": 308.0, "y": 3536.5, "cls": "living_street", "haz": "quita"},
+{"x": 310.6, "y": 3555.0, "cls": "living_street", "haz": "quita"},
+{"x": -13.6, "y": -4891.7, "cls": "unknown", "haz": "pedestrian"}
+]

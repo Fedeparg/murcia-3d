@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}</style><script type=importmap>{"imports":{"three":"/vendor/three.module.min.js","three/addons/":"/vendor/jsm/"}}</script>
+<script type=module>
+// Multitud: ?m=fila|grupo &sp=velocidad &t=fase &cam=x,y,z,tx,ty,tz,fov &far=1
+import * as THREE from 'three'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'; import * as PE from '/js/people.js';
+const q=new URLSearchParams(location.search);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const s=new THREE.Scene(); s.background=new THREE.Color(0xb4cfe8); s.fog=new THREE.FogExp2(0xb4cfe8,.0015); s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture; s.environmentIntensity=.5;
+const l=new THREE.DirectionalLight(0xfff1dc,3); l.position.set(-9,16,(+q.get('lz')||12)); l.castShadow=true; l.shadow.mapSize.set(4096,4096); Object.assign(l.shadow.camera,{left:-14,right:14,top:14,bottom:-14,far:60}); l.shadow.bias=-.0005; l.shadow.normalBias=.02; s.add(l);
+const cv=document.createElement('canvas'); cv.width=cv.height=256; const g=cv.getContext('2d'); g.fillStyle='#b9b2a4'; g.fillRect(0,0,256,256); g.strokeStyle='#958f83'; g.lineWidth=2; for(let i=0;i<=256;i+=64){g.strokeRect(i,0,64,256);g.strokeRect(0,i,256,64);} const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(70,70); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({map:t,roughness:.95})); gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; s.add(gr);
+const t0=performance.now(), C=new PE.CrowdRenderer(s,{max:260}); console.log('ms',Math.round(performance.now()-t0)); const N=PE.CrowdRenderer.variants;
+console.log(C.lots.map(a=>a.map(b=>b.geo.index.count/3).join('/')).join(' '));
+let BK=null; if(q.has('bk')&&PE.CyclistCrowd) { const t1=performance.now(); BK=new PE.CyclistCrowd(s,{max:24}); console.log('ciclistas ms',Math.round(performance.now()-t1)); BK.begin(); for(let i=0;i<+q.get('bk');i++) BK.add(+(q.get('sd0')||0)+i*7+1,(i-1.5)*1.5,0,+(q.get('bz')||0),+(q.get('bh')||0),.05*(i%3-1),i*1.1,i); BK.end(); }
+C.begin(); const m=q.get('m')||'fila', sp=+(q.get('sp')||0), ph=+(q.get('t')||0), far=q.has('far');
+if(m==='fila') for(let i=0;i<N;i++) C.add(i,i*13+ +(q.get('sd')||5),(i-(N-1)/2)*.85,0,0,+(q.get('h')||Math.PI),ph+i*(+q.get('dp')||0),sp,far);
+else if(m==='grupo'){ let k=1; const R=()=>(k=(k*16807)%2147483647)/2147483647; for(let i=0;i<200;i++){ const x=(R()-.5)*22, z=-R()*60+2, sp=R()<.2?0:.8+R()*.8, d=Math.hypot(x,z-6); C.add(R()*N|0,i,x,0,z,(R()<.5?0:Math.PI)+(R()-.5)*.4,R()*6.28,sp,d>28); } }
+if(m==='paso'){ const vr=+(q.get('vr')||0), L=PE.CrowdRenderer.stride(vr,sp); for(let i=0;i<8;i++){ const p=i/8*(+(q.get('ap')||.6)); C.add(vr,7,(i-3.5)*.5,0,-p*L,0,p*2*Math.PI,sp,far); } } // la planta del pie derecho debe quedar alineada en z
+C.end();
+const c=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,300), v=(q.get('cam')||'0,1.5,9,0,.9,0,35').split(',').map(Number); c.position.set(v[0],v[1],v[2]); c.lookAt(v[3],v[4],v[5]); c.fov=v[6]; c.updateProjectionMatrix(); r.info.autoReset=false; r.render(s,c); console.log('calls',r.info.render.calls,'tris',r.info.render.triangles);
+</script>

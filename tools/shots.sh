@@ -1,0 +1,3 @@
+#!/bin/bash
+# varias capturas en paralelo (2 a la vez): tools/shots.sh nombre "consulta" nombre "consulta" ...
+cd "$(dirname "$0")/.."; while [ $# -gt 0 ]; do printf '%s\0%s\0' "$1" "$2"; shift 2; done | xargs -0 -n2 -P2 bash -c 'node tools/shot.mjs --page "test/fly.html?$1" --out shots/$0.png --until "window.done" --wait 100 2>&1 | grep -v "^\[log\] \(carga\|teselas\)" | sed "s/^/$0 /"'

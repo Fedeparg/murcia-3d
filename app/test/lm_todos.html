@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Monumentos: recuento</title>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js","three/addons/":"/vendor/jsm/"}}</script>
+<pre id="t"></pre>
+<script type="module">
+// Construye todos los monumentos en las tres calidades y tabula triángulos, mallas y coste (sin dibujar nada).
+import * as THREE from 'three';
+import * as L from '../js/landmarks.js';
+const tri = g => { let t = 0, m = 0, nan = 0; g.traverse(o => { if (!o.isMesh) return; m++; const e = o.geometry; t += (e.index ? e.index.count : e.attributes.position.count) / 3; const p = e.attributes.position.array; for (let i = 0; i < p.length; i++) if (!Number.isFinite(p[i])) { nan++; break; } }); return [Math.round(t), m, nan]; };
+const filas = [], prueba = (k, f, far) => { let s = k.padEnd(24); for (const q of [2, 1, 0]) { const t0 = performance.now(); try { const g = f(q), [t, m, n] = tri(g); g.userData.setNight?.(1); s += ` q${q}:${String(t).padStart(6)}/${m}${n ? ' NaN!' : ''} ${Math.round(performance.now() - t0)}ms`; if (q === 2 && g.userData.farMesh) s += ` far:${tri(g.userData.farMesh)[0]}`; } catch (e) { s += ` ERROR ${e.message}`; } } filas.push(s); };
+for (const l of L.LANDMARKS) prueba(l.key, l.build);
+for (const k of Object.keys(L)) if (/^build(Puente|Pasarela|Fuente|Sardina|Noria)/.test(k)) prueba(k, q => k.includes('Fuente') || /Sardina|Noria/.test(k) ? L[k]({ q }) : L[k](undefined, { q }));
+document.getElementById('t').textContent = filas.join('\n'); console.log('\n' + filas.join('\n')); window.listo = true;
+</script>

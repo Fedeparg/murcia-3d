@@ -1,0 +1,369 @@
+# Autovías: lo que se ve en la ortofoto enderezada y en las fotos a pie de calle. Lo lee 26_autovia.py; s = metros desde el arranque del eje, en el sentido de la marcha.
+# @clave x0 y0 [n carriles] : eje que nace en (x0,y0). Sin nota, cada vía lleva las reglas generales del programa.
+# T s0 s1        carril de aceleración, deceleración o trenzado (s0~ o s1~: nace o muere en cuña)
+# n s0 s1 k      número de carriles
+# D/I s0 s1 pieza[+pieza]   borde derecho / izquierdo: nj, njaz (con baranda azul), bio, bio2, bio3, paz (pretil azul), muro, val (valla), y pantallas pan:color:alto (verde, arena, negra, clara, gris, barro, arcilla, campo, cristal, paja)
+# P s tipo cartel|cartel    pórtico (p), banderola (b) o colgado del puente (c). Cartel: a azul, b blanco, m marrón ; cabecera / línea / línea ; flechas (v ↓, > ↘)
+# F s0 s1 paso   farolas en el borde derecho ; A s... flechas en todos los carriles ; V s t alto  valla publicitaria
+@mu33n -2055 -8256 3
+T 1055~ 1165
+T 1500 1670~
+T 2060~ 2140
+T 2590~ 2868
+T 3490 3690~
+T 4440 4705
+T 4835 5060~
+T 6770~ 6865
+T 6985 7145
+T 7268 7500~
+T 7775 8245
+T 8385 8735
+T 9200~ 9865
+T 10140 10860
+T 11085 11200
+T 11390 11540~
+T 12410~ 12960
+n 12740 13480 2
+D 800 1200 bio
+D 1200 1420 bio2
+D 1700 2130 bio2
+D 2180 2510 bio
+D 2510 2860 bio2+pan:verde:3.6
+D 3560 3920 bio2+muro:1.5+val:2
+D 3920 4030 bio3+pan:arena:2.6
+D 4030 4390 bio3+pan:arena:2.6
+D 4440 4720 paz
+D 4730 4800 bio2
+D 4840 5060 bio2
+D 5060 6060 bio2+adelfa
+D 6060 6330 bio2+pan:arena:4
+D 6330 6790 bio
+D 6790 6860 njaz+pan:negra:4
+D 6985 7140 paz
+D 7270 7380 bio2
+D 7380 7470 njaz+pan:clara:3
+D 7470 7600 bio2+pan:clara:2.8
+D 7600 7770 bio2+pan:arena:2.6
+D 7780 7850 bio2+pan:gris:3
+D 7850 8120 njaz+pan:clara:2.2
+D 8120 8240 njaz+pan:gris:2.6
+D 8390 8730 bio2
+D 8800 8930 bio2+pan:barro:2.6
+D 8930 9060 bio2+pan:gris:2.6
+D 9110 9700 nj+pan:barro:4
+D 9700 9860 nj+val:2
+D 9920 10090 bio2
+D 10140 10420 bio2+pan:arena:2.6
+D 10460 10690 bio2+pan:arena:2.6
+D 10690 11190 bio2
+D 11230 11370 bio
+D 11390 11520 bio2+pan:negra:3.2
+D 11520 11600 nj+pan:clara:3
+D 11600 11960 nj+pan:arcilla:3.6
+D 12050 12180 bio3
+D 12180 12310 bio+pan:negra:4
+D 12310 12400 nj
+D 12420 12960 bio2
+D 13010 13470 bio2
+I 800 12740 nj
+I 7000 7095 paz
+I 7360 7470 njaz
+I 7790 8215 njaz
+I 12740 13480 bio2
+D 2910 3230 bio2
+D 3240 3480 nj+val:2
+P 2060 b b;;LECHO DE FRENADO/DE EMERGENCIA;v
+P 2325 b a;500 m ↗ 6;La Alberca/El Palmar/{m:Universidad de Murcia};>
+P 2712 p a;;A-30 Murcia;vvv|b;↗ 6;LA ALBERCA/EL PALMAR;v
+P 3690 b a;1000 m ↗ 145;El Palmar/[MU-30] Alcantarilla/[E-15] [A-7] Almería/{n:C-415} Mula;>
+P 3803 b a;700 m ↗ 145;[MU-30] Alcantarilla/[E-15] [A-7] Almería/{n:C-415} Mula;>
+P 3990 b a;500 m ↗ 145;[MU-30] Alcantarilla/[A-7] Almería/{n:C-415} Mula;>
+P 4395 p a;;[A-30]/Murcia;vvv|a;↗ 145;[MU-30] Alcantarilla/[A-7] Almería/{n:C-415} Mula;v
+P 5758 b a;1000 m ↗ 143;Ronda Sur/Patiño/Santo Ángel;>
+P 6245 b a;500 m ↗ 143;{v:Ronda Sur}/Patiño/La Fuensanta/Santo Ángel/Algezares;>
+P 6800 p a;;[E-15] [A-7] Alicante/[E-15] Andalucía/[A-7] Albacete/Murcia centro;vvv|b;↗ 7B;{v:Ronda Sur}/PATIÑO;>
+P 7790 p a;;[E-15] [A-7] Alicante/[E-15] Andalucía/[A-30] Albacete/Murcia centro;vvv|a;400 m ↗ 143;B.º del Carmen/Alcantarilla;v
+P 8223 p a;;[E-15] [A-7] Alicante/[E-15] Andalucía/[A-30] Albacete;vvv|b;↗ 143;B.º DEL CARMEN/ALCANTARILLA;v
+P 8467 b a;300 m ↗ 8;{c}Murcia/centro ciudad;v
+P 8738 p a;;[A-30]/Almería/Alicante/Albacete;vvv|b;↗ 8;{c}MURCIA/centro ciudad;v
+P 9372 c a;;[E-15] [A-7]/Andalucía/Alicante;vvv|a;600 m ↗ 141;Murcia/{v:Ronda Norte};v
+P 9814 c a;;[E-15] [A-7] Andalucía/[E-15] [A-7] Albacete/[A-30] Alicante;vvv|b;↗ 141;MURCIA/{v:Ronda Norte};v
+P 10295 b a;500 m ↗ 140B;Murcia (Norte)/{v:avda. Juan Carlos I}/Espinardo;>
+P 10715 b b;↗ 140B;MURCIA (Norte)/{v:avda. Juan Carlos I}/ESPINARDO;>
+P 10925 b a;300 m ↗ 140A;La Ñora/Guadalupe/La Albatalía;>
+P 11130 c b;↗ 140A;LA ÑORA/GUADALUPE/LA ALBATALÍA;v
+P 11690 p a;;[A-30]/Albacete/[E-15] [A-7]/Alicante;vv|a;1000 m ↗ 138;[E-15] [A-7]/Alcantarilla/Almería/Granada;v
+P 12168 p a;;[A-30]/Albacete/[E-15] [A-7]/Alicante;vv|a;500 m ↗ 138;[E-15] [A-7]/Alcantarilla/Almería/Granada;v
+P 12560 b a;200 m ↗ 138;[E-15] [A-7]/Alcantarilla/Almería/Granada;v
+P 12705 c a;;[A-30]/Albacete/[E-15] [A-7]/Alicante;vv|a;↗ 138;[E-15] [A-7]/Alcantarilla/Almería/Granada;v
+P 13525 p a;;Molina de Segura/[A-30] Albacete/[E-15] [A-7] Alicante;vvvv
+F 6370 9860 40
+F 9900 13560 40
+A 1105 1205 1500 2590 2700 2868 3515 4465 4550 4720 4865 6865 6975 7055 7200 7265 8070 8150 8203 8245 8575 8640 8700 8745 9615 9775 9830 10140 10440 10545 10690 10855 11095 11205 11400 11610 12505 12690 13320
+V 7130 -40 14
+V 11760 -30 14
+@mu33s -2463 2785 3
+n 0 40 2
+T 40 700~
+T 1120~ 1880
+T 2310 2420
+T 2610~ 2690
+T 3050 3170~
+T 4005 4660
+T 4870 5300
+T 5770~ 5870
+T 6170 6420~
+T 8240~ 8320
+T 8470 8835~
+T 9395~ 9560
+T 10290 10560~
+D 0 700 bio2
+D 700 1700 bio2+pan:arena:2.8
+D 1700 2300 bio2
+D 2300 2420 bio2
+D 2420 2900 bio2+pan:arena:2.8
+D 3060 3160 bio2
+D 3160 3800 nj+pan:barro:4
+D 3800 3960 nj
+D 4005 4150 bio2+pan:negra:2.4
+D 4150 4330 njaz+pan:arena:2.2
+D 4330 4540 bio2+pan:negra:2.8
+D 4540 4660 njaz
+D 4870 4910 bio2+pan:arena:2.4
+D 4910 5260 njaz+pan:arena:2.6
+D 5310 5530 bio3
+D 5530 5580 bio3+pan:negra:4.5
+D 5580 5660 njaz+pan:negra:4.5
+D 5660 5760 njaz
+D 5770 5860 bio2
+D 5960 6110 paz
+D 6170 6210 bio2
+D 6210 6370 bio+muro:1+pan:campo:2.4
+D 6370 6780 bio+pan:arcilla:3.8
+D 8000 8240 bio2
+D 8475 8650 paz
+D 8650 9540 bio2
+D 9600 10260 bio+pan:verde:3
+D 10290 11300 bio2+pan:verde:3
+I 700 7130 nada
+I 0 700 bio2
+I 4850 5260 njaz
+I 5540 5700 njaz
+I 5975 6070 paz
+D 6770 6880 bio+pan:cristal:3.8
+D 6880 6940 bio2
+D 6940 7110 bio2+adelfa
+D 7110 8000 bio2
+P 2215 p a;;[MU-33]/Cartagena/Murcia;vvv
+P 3705 c a;;[MU-33]/Cartagena/{v:Ronda Sur};vvv|a;800 m ↗ 5;B.º del Carmen/Murcia/Alcantarilla;v
+P 4283 p a;;[MU-33]/Cartagena/{v:Ronda Sur};vvv|a;300 m ↗ 5;B.º del Carmen/Murcia {c}/Alcantarilla;v
+P 4613 p a;;[MU-33]/Cartagena/{v:Ronda Sur};vvv|b;↗ 5;B.º DEL CARMEN/ALCANTARILLA;v
+P 4857 p a;;[MU-33]/Cartagena;vvv|a;500 m ↗ 4;San Pío X/Patiño/{v:Ronda Sur};v
+P 5270 p a;;[MU-33]/Cartagena;vvv|b;↗ 4;SAN PÍO X/PATIÑO/{v:Ronda Sur};v
+P 5964 b a;;[A-30]/Cartagena;vvv
+P 7312 b a;1000 m ↗ 145;[MU-30] El Palmar/[A-7] Almería/Granada;>
+P 8250 p a;;[A-30]/Cartagena;vvv|a;↗ 145;[MU-30] El Palmar/[A-7] Almería;v
+P 9080 b a;500 m ↗ 147;La Alberca/El Palmar;>
+F 380 2900 40
+F 2920 6480 40
+A 1010 1215 1310 1420 2305 3035 4465 4565 4635 4680 5065 5165 5220 5285 5675 5760 5850 5975 6125 8155 8240 8335 8475
+V 6330 -36 14
+@r170 170 -1561
+C 0 3 4
+C 150 3 4
+C 205 2 4
+C 262 0 4
+
+# A-7 hacia Alicante, entera
+@a7e -7581 1799 2
+E 3
+n 6290 7560 3
+T 3060~ 3271
+T 3681 3950~
+T 5040~ 5316
+T 6310 6610~
+T 6640~ 7080
+T 7560 7795
+T 8110 8485
+T 8660 9370~
+T 11850~ 12101
+T 12632 12860~
+D 2600 2900 nj
+D 2900 14499 bio2
+I 2600 2900 nj
+I 2900 5500 bio2
+I 5500 5800 njaz
+I 5800 14499 bio2
+P 3030 b b;↗;GUADALUPE/JAVALÍ VIEJO/LA ÑORA;v
+P 3975 p a;;[E-15][A-7]/Albacete/Alicante;vv|a;1000 m ↗ 570;[A-30]/Murcia/Cartagena;v
+P 4250 p k;;;
+P 4470 p a;;[E-15][A-7]/Albacete/Alicante;vv|a;500 m ↗ 570;[A-30]/Murcia/Cartagena;v
+P 4952 p a;;[E-15][A-7]/Albacete/Alicante;vv|a;↗ 570;[A-30]/Murcia/Cartagena;v
+P 6392 p a;;Molina de Segura/[A-30] Albacete/[E-15][A-7] Alicante;vvv
+P 7765 p a;;[A-7]/Alicante;v|a;700 m;Murcia/{v:D. Juan de Borbón}/[A-30] Molina de Segura/Albacete;v|b;↗;[N-301]/MOLINA DE SEGURA;v
+P 8172 p a;;[A-7]/Alicante;vv|a;300 m;Murcia/{v:D. Juan de Borbón}/[A-30] Molina de Segura/Albacete;v
+P 8462 p a;;[A-7]/Alicante;vv|a;↗;Murcia/{v:D. Juan de Borbón}/[A-30] Molina de Segura/Albacete;v
+P 9689 l n;2000 m ↗ 563;Estadio/Nueva Condomina;>
+P 10685 l a;1500 m ↗ 563;Cabezo de Torres/El Esparragal;>
+P 11140 l a;1000 m ↗ 563;Cabezo de Torres/El Esparragal;>
+P 11170 p k;;;
+P 11690 p a;;[E-15][A-7]/Alicante/Valencia;vv|b;500 m ↗ 563;CABEZO DE TORRES/EL ESPARRAGAL;v
+V 7275 -34 13 4 10 1
+F 5200 9800 38
+A 3110 3180 5120 5200 8290 8400 11900 11990 12060
+# y hacia Almería
+@a7o 2758 8660 2
+E 3
+n 5880 6440 3
+T 1950~ 2156
+T 2362 2560~
+T 5040~ 5290
+T 5440 5655
+T 5880 6440
+T 6760 7060~
+T 7540 8340
+T 10130~ 10381
+T 10627 10870~
+D 0 7980 bio2
+D 7980 8230 bio2+pan:negra:4
+D 8230 14320 bio2
+I 0 14320 bio2
+P 1656 l a;500 m ↗ 563;Cabezo de Torres;>
+P 1930 b b;↗ 563;CABEZO DE TORRES;v
+P 3060 p k;;;
+P 4060 p a;;[E-15][A-7]/Almería/Granada/Cartagena;vv|a;1000 m ↗ 567;[A-30]/Murcia/Albacete;v
+P 4250 p k;;;
+P 4528 p a;;[E-15][A-7]/Almería/Granada/Cartagena;vv|a;500 m ↗ 567;[A-30]/Murcia/Albacete;>
+P 5268 p a;;[E-15][A-7]/Almería/Granada/Cartagena;vv|a;↗ 567;[A-30]/Murcia/Albacete;v
+P 5628 p a;;[E-15][A-7]/Almería/Granada/Cartagena;vv|a;↗;Murcia;v
+P 5910 p a;;[A-7]/Almería/Murcia Ronda Oeste/Cartagena;vvv|a;↗;Molina de Segura/Universidad de Murcia Norte;v
+P 6315 p a;;[A-7]/Almería/Murcia Ronda Oeste/Cartagena;vvv|b;↗;[N-301]/MOLINA DE SEGURA;v
+P 7328 p a;;Murcia/Cartagena;vv|a;↗;[A-7]/Alcantarilla/Almería/Granada;>
+P 8090 p a;;[MU-33]/Murcia/Cartagena;vv|a;;[A-7]/Alcantarilla/Almería;vv
+P 9143 l a;↗;Guadalupe/Javalí Viejo/La Ñora;>
+P 9880 p k;;;
+P 10165 b b;↗;GUADALUPE/JAVALÍ VIEJO/LA ÑORA;v
+V 4040 -26 6 1 9 0
+V 4890 -46 12 3 12 1
+F 4800 8400 38
+A 1990 2080 5100 5180 5480 5560 5960 6100 6250 10200 10290
+# Acceso Norte, de Molina a la ciudad
+@ann -5564 9762 2
+E 3
+n 6057 6349 3
+T 5900 6345
+T 6430~ 6511
+T 6967 7129
+D 0 7129 bio2
+I 0 7129 bio2
+P 5130 p a;;Murcia/{v:D. Juan de Borbón};vv|a;1000 m ↗;[A-7]/Almería/Murcia Ronda Oeste/Cartagena;v
+P 5275 p k;;;
+P 5690 p a;;Murcia/{v:D. Juan de Borbón};vv|a;500 m ↗;[E-15][A-7]/Almería/Murcia Ronda Oeste/Cartagena/Alicante;vv
+P 6075 p a;;Murcia;v|a;;[E-15][A-7]/Alicante;v|a;;[A-7]/Almería/Murcia Ronda Oeste/Cartagena;vv
+F 6200 7129 42
+A 6120 6220 6300
+# y de la ciudad a Molina
+@ans -737 4724 2
+E 3
+T 0 190
+T 480~ 734
+T 1000 1700~
+D 0 5751 bio2
+I 0 5751 bio2
+P 600 p a;;[A-30]/Molina de Segura/Albacete;vv|a;↗ 134;[E-15][A-7]/Almería - Granada/[A-30] Cartagena;v
+V 120 -30 9 1 12 1
+V 215 -36 7 5 8 0
+F 0 1000 38
+A 40 110 520 610 690 1551
+# Autovía de Murcia hacia el noroeste
+@aun -2055 -8256 2 t-2055_-8256b
+E 3
+n 5720 6928 3
+T 3760~ 3950
+T 4470 4720~
+D 0 870 bio2
+D 870 1240 njaz
+D 1240 1360 bio2
+D 1360 1450 njaz
+D 1450 1590 bio2
+D 1590 1870 njaz
+D 1870 1960 njaz+pan:paja:2.2
+D 1960 2240 njaz
+D 2240 2480 njaz+pan:paja:2.2
+D 2480 2860 bio2
+D 3680 4720 bio2
+D 4850 5380 bio2
+D 5380 5470 nj
+D 5470 5560 bio2
+D 5560 5680 njaz
+D 5680 6928 bio2
+I 0 880 bio2
+I 880 1240 njaz
+I 1240 1360 bio2
+I 1360 1450 njaz
+I 1450 1590 bio2
+I 1590 2480 njaz
+I 2480 5060 nj
+I 5060 5540 bio2
+I 5540 5660 njaz
+I 5660 5800 bio2
+I 6230 6928 bio2
+P 3030 l a;750 m ↗ 147;[RM-603]/Mercamurcia/C. del Transporte;>
+P 3280 l a;500 m ↗ 147;[RM-603]/Sangonera la Verde/El Palmar;>
+P 3796 b b;↗ 147;SANGONERA LA VERDE;v
+V 930 -24 4 2 9 0
+A 3780 3870 3930
+# y hacia el sureste
+@aus -5966 -3450 2
+E 3
+n 5890 6628 3
+T 2150~ 2350
+T 2880 3110~
+T 5500 5890
+D 0 1480 bio2
+D 1480 1650 njaz
+D 1650 4100 bio2
+D 4100 4400 bio+pan:negra:3
+D 5300 6628 bio2
+I 1190 1850 bio2
+I 1850 4420 nj
+I 4420 5350 njaz
+I 5350 6628 bio2
+D 4400 4600 njaz+pan:paja:2.2
+D 4600 5300 njaz
+P 1103 p a;;[MU-30]/El Palmar/[A-30] Murcia;vv|a;↗;[A-30]/Cartagena/Aeropuerto;v
+P 1662 l a;500 m ↗ 147;[RM-603]/Sangonera la Verde/El Palmar;>
+P 1917 l a;250 m ↗ 147;[RM-603]/Mercamurcia/C. del Transporte;>
+P 2168 b b;↗ 147;SANGONERA LA VERDE;v
+A 1980 2070 2180 2280
+# MU-30 hacia Alcantarilla
+@muo -737 -4209 2
+E 2.6
+T 640~ 850
+T 1890~ 2120
+T 2830 3690
+T 4330 4590~
+D 0 1020 bio2
+D 1200 4858 bio2
+I 0 1380 nj
+I 1450 4858 bio2
+P 205 b a;500 m ↗;El Palmar/Aljucer/Hospital V. de la Arrixaca;>
+P 712 p a;;[MU-30]/Alcantarilla/[E-15][A-7] Almería/{n:C-415} Mula;vv|b;↗;ALJUCER/EL PALMAR/HOSPITAL;v
+P 1889 p a;;[MU-30]/Alcantarilla/[E-15][A-7] Almería/{n:C-415} Mula;vv|b;↗;SAN GINÉS/EL PALMAR;v
+A 670 750 1950 2040 3400 3500 3600
+# y hacia la A-30
+@mue -5026 -3917 2
+E 2.6
+T 0 105
+T 720 1690
+T 2300 2620~
+D 0 3600 bio2
+D 3600 4430 nj
+I 0 2780 bio2
+I 2780 3150 nj
+I 3150 3500 bio2
+I 3500 4430 nj
+P 70 p a;;[MU-30]/El Palmar/[A-30] Murcia;vv|a;↗ 6;[MU-30]/[A-30] Cartagena/Aeropuerto;v
+P 1690 p a;;[MU-30]/[A-30] Murcia/Cartagena;vv|b;↗;EL PALMAR/SAN GINÉS;v
+P 4400 p a;;[A-30]/Murcia/Alicante;v|a;;[A-30]/Cartagena;v
+A 30 1400 1500 1600

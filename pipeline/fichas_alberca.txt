@@ -1,0 +1,155 @@
+# Fichas de La Alberca y Santo Ángel, leídas en fotos de calle de 2019 (posición ajustada al carril y plantas del Catastro proyectadas encima). Formato de 08_fichas.py anota: todos los colores van escritos.
+# Calle Mayor, acera norte
+3712805 F=5 m=E c=#cdb08c m2=E c2=#e3dcc8 d=f pt=WBW ba=x pe=b ac=2 co=2 to=v2 ci=1
+3712803 F=4 m=E c=#dcc0a0 pt=WBW ba=m bc=b pe=b cn=1 zo=2 ac=0
+3612137 F=2 m=E c=#e6e3da pt=WB ba=m bc=n pe=b to=v1 zo=1
+3612128 F=4 m=E c=#cfa86c pt=BW ba=x pe=b co=2 to=v1
+3612129 F=2 m=E c=#e9e7e0 pt=Ww pe=b co=1 zo=1
+3612131 F=1 m=E c=#cfc4ab pt=Ww pe=g cn=1 zo=2 ac=0
+3612132 F=2 m=L c=#7b6a55 pt=W pe=b co=1 ac=1
+# Calle Mayor, acera sur
+3811103 F=4 m=L c=#a85b38 pt=TB ba=m bc=a pe=b co=2 tv=2
+3811102 F=3 m=E c=#8aa3a6 pt=CB ba=m bc=a pe=b co=1
+3811115 F=4 m=L c=#8b5a42 pt=BW ba=o pe=b
+3712503 F=2 m=E c=#cfcabd pt=BW ba=m bc=n pe=g zo=3
+3712501 F=6 m=E c=#d9d2c4 m2=L c2=#9c5040 d=p pt=BW ba=x pe=b co=2 tv=3
+3712601 F=2 m=L c=#a86a48 pt=TW ba=m bc=b pe=b co=1
+3611110 F=2 m=L c=#b08a5c pt=WW pe=b co=1 zo=2
+3611107 F=4 m=E c=#a9b58f pt=WB ba=m bc=b pe=b
+# Calle La Gloria, plaza y acera norte
+3512502 F=5 m=L c=#a5523c pt=wWw pe=b co=2 bm=A cb=#5f7a7a rc=0 ac=1
+3512004 F=2 m=E c=#e4e1d8 pt=BW ba=m bc=n pe=m zo=1 ac=0
+3512003 F=2 m=E c=#e2ddd0 pt=WB ba=m bc=n zo=1 ac=0
+3512709 F=2 m=E c=#e6cf8f pt=WB ba=m bc=n pe=m zo=1 rc=1
+3412014 F=2 m=E c=#ecebe4 pt=wW pe=g bm=E cb=#dcd2bd zo=3
+3412708 F=2 m=E c=#dcc9a0 pt=Ww pe=b zo=1
+3412710 F=4 m=E c=#d9793f pt=WC pe=b co=2
+3412711 F=4 m=E c=#c79aa0 pt=WB ba=m bc=b pe=b co=1
+3412712 F=1 m=A c=#5b5450 pt=C co=2
+3313019 F=1 m=E c=#c9c9c4 pt=WW pe=n zo=2 cn=1 ac=0
+3313020 F=1 m=E c=#8f3f3c pt=Ww pe=g zo=4 cn=1 ac=0
+3313033 F=1 m=E c=#dcb968 pt=W pe=m zo=2 cn=1 ac=0
+3313032 F=1 m=E c=#e0c88a pt=Ww pe=m zo=1 cn=1 ac=0
+3313022 F=2 m=E c=#b7a27c pt=BW ba=o pe=b zo=3
+3313024 F=1 m=E c=#a8a39a pt=W pe=g zo=1 cn=1
+3313025 F=2 m=L c=#c06a3c pt=BW ba=m bc=n pe=m bm=E cb=#c9763f
+3213010 F=2 m=E c=#e2ab2f pt=WBW ba=m bc=b pe=b rc=1 zo=1
+3213011 F=2 m=E c=#e2ab2f pt=BW ba=m bc=b pe=b rc=1 zo=1
+3213012 F=4 m=L c=#b35a3e m2=E c2=#dcdcd4 d=f pt=BW ba=x pe=b co=1
+3213015 F=1 m=E c=#e6e2d8 pt=WW pe=b zo=3 cn=1
+3213016 F=1 m=E c=#e0b555 pt=W co=1 zo=3
+3213017 F=4 m=E c=#a85a3c pt=BB ba=m bc=m pe=b tv=3 ac=1
+3113502 F=4 m=L c=#c08a55 m2=E c2=#e4ddcb d=f pt=WTW ba=m bc=g pe=b zo=3 ac=1
+# Calle La Gloria, acera sur
+3512501 F=4 m=L c=#7d4a3a pt=WB ba=m bc=n pe=b
+3512603 F=2 m=E c=#cfc7b8 pt=BW ba=m bc=b pe=g zo=3 ac=0
+3512601 F=3 m=L c=#8f6a55 pt=W pe=b ac=1
+3412513 F=2 m=E c=#9a9082 pt=Bw ba=m bc=n pe=g zo=1 cn=1 ac=0
+3412512 F=2 m=E c=#b9afa0 pt=BW ba=m bc=n pe=m zo=1 ac=0
+3412511 F=2 m=E c=#8f8a80 pt=Ww pe=g zo=3 ac=0
+3412508 F=2 m=E c=#d8d5cc pt=W pe=b co=1
+3412505 F=2 m=E c=#c9c2b0 pt=B ba=m bc=n pe=b bm=A cb=#39506b zo=0
+3312403 F=1 m=E c=#dcd3bd pt=WwW pe=m zo=1 cn=1 ac=0
+3312402 F=2 m=E c=#c9b27e pt=WB ba=m bc=n pe=b bm=A cb=#5e6460 co=2
+3312401 F=2 m=E c=#cdb274 pt=BW ba=m bc=n pe=b bm=A cb=#a9b0b0 co=1
+3312709 F=5 m=L c=#c49a66 m2=E c2=#e2d6b8 d=v pt=WM pe=b co=1
+3312708 F=1 m=E c=#d9d7cf pt=Ww pe=g zo=1 cn=1 ac=0
+3312707 F=2 m=E c=#b3ab9c pt=BW ba=m bc=n pe=g zo=1 ac=0
+3312706 F=2 m=E c=#a39a8b pt=BW ba=m bc=n pe=g zo=4 ac=0
+3312704 F=4 m=E c=#c98252 pt=BB ba=m bc=n pe=m zo=2 tv=2
+3312703 F=1 m=E c=#c9a35a pt=W co=1 zo=1
+3312702 F=4 m=E c=#d8cfbc pt=BW ba=o pe=b tv=3
+3312701 F=2 m=E c=#d9b06a pt=WB ba=m bc=n pe=b zo=1
+3212022 F=4 m=E c=#dedcd4 pt=CW pe=g ma=n co=1
+3212001 F=3 m=E c=#a58a68 pt=BW ba=o pe=m co=1
+3212702 F=3 m=L c=#b08a62 pt=BW ba=m bc=n pe=b co=1
+3212701 F=2 m=E c=#cfa262 pt=W pe=g cn=1 zo=2
+3111202 F=2 m=L c=#8f6b48 pt=W pe=m co=1
+# Santo Ángel
+4615002 F=4 m=A c=#e2d9c4 pt=MW ba=o pe=b co=2
+4615003 F=4 m=L c=#b7764a pt=TW ba=o pe=b co=2 ci=1
+4615602 F=5 m=L c=#b06c42 pt=TB ba=m bc=n pe=b co=2 to=v2
+4615607 F=5 m=E c=#eceae4 pt=CT ba=x pe=g co=1
+4515513 F=4 m=L c=#b08a5e pt=WW pe=b zo=2
+4514001 F=1 m=E c=#c9b48a pt=Ww pe=m cn=1 zo=2 ac=0
+4614003 F=2 m=E c=#e4e3df pt=CW pe=b
+4313301 F=5 m=L c=#cfa877 m2=E c2=#e6dcc8 d=f pt=WT ba=o pe=b co=3 to=v1
+4312201 F=4 m=E c=#dcae50 pt=TW ba=o pe=b co=2
+4312214 F=4 m=L c=#8f4f3c pt=BW ba=x pe=b ac=1 co=3
+4213801 F=4 m=L c=#c79a62 pt=TW ba=o pe=m co=2 tv=3
+4213301 F=5 m=E c=#e0d6c2 m2=L c2=#c09a6c d=v pt=WTW ba=o pe=b co=3 tv=2
+2911905 F=5 m=L c=#8c4438 pt=WB ba=m bc=n pe=b co=2
+# Segunda ronda: fachadas enderezadas de las fotos de 2019 (09_vistas.py oblicuas, con la foto llevada a su carril)
+4019903 F=2 m=E c=#d9c2a6 pt=Ww pe=b zo=1 ac=1 co=0
+4614001 F=2 m=E c=#9c8068 pt=WW pe=m rc=1 co=1 zo=1
+3111201 F=6 m=L c=#8a5e50 pt=TB ba=m bc=m pe=m tv=3
+3213013 F=1 m=E c=#e3dcc8 pt=Ww pe=g zo=1 ac=0 co=0
+3611104 F=2 m=E c=#cfc8b8 pt=Ww pe=m ac=0 zo=1
+3611102 F=2 m=E c=#cdc7ba pt=Ww pe=m ac=0 zo=1 co=0
+3611101 F=2 m=E c=#d6d1c5 pt=Ww pe=m ac=0 zo=1 co=0
+4413106 F=3 m=E c=#d8c8a8 pt=BW ba=o pe=m zo=2
+3811101 F=2 m=E c=#e0cfb0 pt=CW pe=b zo=3 co=0
+4916519 F=5 m=L c=#dcc28a m2=E c2=#ece6d8 d=f pt=WTW ba=o pe=b tv=2
+4213601 F=6 m=L c=#9a7350 m2=E c2=#e6dcc4 d=v pt=WT pe=b co=3
+4615302 F=4 m=E c=#e2d8c4 pt=TB ba=m bc=b pe=b tv=3 ac=1
+3213014 F=3 m=E c=#dfbd78 pt=BW ba=o pe=m
+3511205 F=3 m=E c=#c99d5b pt=BW ba=m bc=n pe=b co=1
+4613802 F=2 m=E c=#c98473 pt=WW pe=b ma=b zo=4
+4615301 F=5 m=L c=#a87f5e m2=E c2=#e6d6a8 d=f pt=MWWT ba=o pe=b ci=2
+3412506 F=2 m=E c=#6a81b4 pt=BB ba=m bc=n pe=b rc=1 cn=1 zo=2 ac=0 co=0
+3412504 F=2 m=E c=#d8d0bd pt=w pe=m ac=0 zo=1 co=0
+4513102 F=2 m=E c=#d3ab92 pt=Ww pe=g rc=1 zo=1
+2711901 F=2 m=E c=#a06f58 pt=W pe=m zo=1
+4019902 F=1 m=P c=#a9a89c pt=WW pe=b zo=1
+4020703 F=1 m=E c=#d6c6a8 pt=w ac=0 zo=1 co=0
+3212726 F=2 m=L c=#c49b6b pt=J bm=C cb=#3f4442 co=1 zo=1
+4916509 F=1 m=E c=#dcc0a0 pt=WW pe=m zo=1
+4413102 F=3 m=L c=#b0705e pt=WB ba=o pe=g bm=A cb=#c9c5b8 co=0
+4414516 F=6 m=E c=#e9ebea pt=WW pe=g bm=L cb=#c98f70
+4413108 F=3 m=E c=#d09a68 pt=B ba=o pe=b ac=1 co=0
+4414505 F=5 m=L c=#a98b61 m2=E c2=#ece8de d=f pt=BW ba=o pe=b
+4513101 F=3 m=E c=#e6dccb pt=WWW pe=b bm=L cb=#c9a582
+4412801 F=5 m=L c=#a5625a pt=WW pe=b bm=A cb=#8a8580 co=3
+4413105 F=2 m=E c=#c9a872 pt=B ba=x pe=m zo=2
+3212005 F=4 m=L c=#b89d66 pt=W pe=b co=0
+3612130 F=1 m=E c=#e0cfa4 pt=WW pe=b zo=2 cn=1
+4514009 F=2 m=E c=#a5865d pt=W pe=g zo=1 co=0
+4019901 F=2 m=P c=#97968e pt=WW pe=n ac=2 zo=1
+4916522 F=4 m=L c=#8f6657 pt=WTW pe=b to=v2
+4413104 F=2 m=E c=#d4a56f pt=B ba=x pe=m zo=2
+3611108 F=1 m=E c=#d0b888 pt=W pe=m ac=0 zo=1
+4715804 F=2 m=E c=#e3cba0 pt=BW ba=o pe=b to=v1 zo=1 co=0
+4916512 F=2 m=E c=#d99b6e pt=BW ba=m bc=b pe=b ac=1 zo=1 co=0
+4916524 F=4 m=L c=#bfa070 m2=E c2=#ebe2cc d=f pt=WTW ba=o pe=b co=2
+4514605 F=2 m=E c=#e6dfdc pt=W pe=b zo=2
+3412509 F=1 m=E c=#d9cfb8 pt=w pe=m ac=0 zo=1
+4514002 F=1 m=E c=#a88f74 pt=Ww pe=g ma=w zo=1 ac=0 co=0
+4413107 F=2 m=E c=#ddaa65 pt=Ww pe=b rc=1 zo=4
+4513103 F=1 m=E c=#e0ae84 pt=WwW pe=m zo=3
+3412503 F=1 m=E c=#c9bfa8 pt=W pe=m zo=1 ac=0
+3512706 F=1 m=E c=#ece9e2 pt=WW pe=v zo=1 ac=0
+4614005 F=2 m=E c=#bdb2a4 pt=WW pe=b rc=1 zo=1
+4916505 F=4 m=L c=#a97860 pt=WTW ba=m pe=b to=v2
+4414506 F=2 m=L c=#b89765 pt=B ba=m bc=n pe=b co=1 zo=1
+3412017 F=2 m=E c=#e6ad93 pt=WW pe=g zo=2 cn=1 ac=0
+3313030 F=1 m=E c=#c9a886 pt=w pe=m zo=3 ac=0
+4514604 F=2 m=E c=#d9d0bc pt=Ww pe=b rc=1 zo=2
+4613801 F=2 m=E c=#b56a66 pt=W pe=b ac=1 zo=1
+4514603 F=1 m=E c=#ebe5d8 pt=W pe=n zo=2
+3611109 F=2 m=E c=#cfa669 pt=BB ba=m bc=n pe=b zo=2 ac=1
+4816603 F=5 m=L c=#b98f66 m2=E c2=#eadfc0 d=f pt=WC pe=b
+4413201 F=2 m=E c=#ecdfb0 pt=W pe=g zo=1
+4413101 F=2 m=E c=#cba974 pt=Ww pe=b zo=2
+4916514 F=2 m=E c=#ece2c8 pt=W pe=b zo=1 co=0
+4816602 F=1 m=E c=#efe6cc pt=WW pe=g zo=1
+3412012 F=1 m=E c=#f0ece4 pt=Ww pe=b ma=b zo=4 ac=0 co=0
+3412510 F=1 m=E c=#d8d2c4 pt=w pe=g ac=0 zo=1
+4514602 F=1 m=A c=#a89a8c pt=w pe=b ma=b zo=1
+4413203 F=1 m=E c=#bc7c65 pt=WW pe=b zo=2
+4916515 F=5 m=L c=#d8c092 pt=WW pe=b to=v1
+3412502 F=1 m=E c=#cdbfa0 pt=w pe=m zo=1 ac=0
+3412501 F=1 m=E c=#c9bda2 pt=w pe=m zo=1 ac=0
+4514010 F=1 m=E c=#a87a4f pt=w pe=m zo=4 co=0
+3412013 F=1 m=E c=#e6dcc2 pt=w pe=m zo=3 ac=0 co=0
+4916513 F=1 m=E c=#dc9f6f pt=W pe=m zo=1 co=0
+3313023 F=1 m=E c=#d5d2c6 pt=W pe=b zo=1 ac=0

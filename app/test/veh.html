@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><script type=importmap>{"imports":{"three":"/vendor/three.module.min.js","three/addons/":"/vendor/jsm/"}}</script>
+<script type=module>
+// Estudio de vehículos. Parámetros: ?m=coche|flota|tranvia&v=vista1,vista2...  (varias vistas en mosaico)
+import * as THREE from 'three'; import * as VEH from '/js/vehicles.js';
+const Q=new URLSearchParams(location.search), modo=Q.get('m')||'coche', vistas=(Q.get('v')||'34d,34t,lat,fre').split(',');
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1; document.body.append(r.domElement); r.autoClear=false;
+const noche=Q.get('noche')==='1';
+// Entorno exterior sencillo (cielo, horizonte con edificios, suelo) para que los reflejos sean de calle
+function entorno(){ const s=new THREE.Scene(); const g=new THREE.SphereGeometry(50,48,32), c=[], p=g.attributes.position; const A=new THREE.Color(noche?0x05070d:0x2f6fc4),B=new THREE.Color(noche?0x151a24:0xcfe3f2),D=new THREE.Color(noche?0x0a0a0b:0x6b675f),x=new THREE.Color();
+ for(let i=0;i<p.count;i++){const h=p.getY(i)/50; if(h>0)x.copy(B).lerp(A,Math.pow(h,.55)).multiplyScalar(noche?1:1.5); else x.copy(D).multiplyScalar(noche?.6:2); c.push(x.r,x.g,x.b);} g.setAttribute('color',new THREE.Float32BufferAttribute(c,3)); s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+ for(let i=0;i<26;i++){const a=i/26*6.283, h=4+((i*7919)%9), m=new THREE.Mesh(new THREE.BoxGeometry(7,h,3),new THREE.MeshBasicMaterial({color:new THREE.Color([0xc9b797,0xd8cdb8,0xb09a80,0x9aa07a][i%4]).multiplyScalar(noche?.05:.8)})); m.position.set(Math.cos(a)*32,h/2-1,Math.sin(a)*32); m.rotation.y=-a+1.57; if(i%5)s.add(m);}
+ if(!noche){const sol=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(60,54,44)})); sol.position.set(24,30,-16); s.add(sol);} return new THREE.PMREMGenerator(r).fromScene(s,.01).texture; }
+const s=new THREE.Scene(); s.background=new THREE.Color(noche?0x0a0e16:0xa9c6e2); s.environment=entorno(); s.environmentIntensity=noche?.35:.75;
+const l=new THREE.DirectionalLight(0xfff0da,noche?.05:3.2); l.position.set(6,9,-4); l.castShadow=!noche; l.shadow.mapSize.set(2048,2048); l.shadow.normalBias=.02; l.shadow.bias=-.0004; const sc=modo==='flota'||modo==='tranvia'?22:4; Object.assign(l.shadow.camera,{left:-sc,right:sc,top:sc,bottom:-sc,near:.1,far:60}); if(modo==='flota')l.position.multiplyScalar(2.5); s.add(l);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({color:0x4c4d50,roughness:.95})); g.rotation.x=-Math.PI/2; g.receiveShadow=true; s.add(g);
+const V={ '34d':[[3.3,1.35,-4.4],[.1,.62,-.1],29],'34t':[[-3.3,1.45,4.4],[-.05,.62,.1],29],lat:[[9,1,0],[0,.72,0],22],izq:[[-7.5,1,0],[0,.7,0],34],fre:[[0,1.0,-7],[0,.72,0],17],tra:[[0,1.0,7],[0,.72,0],17],cen:[[0,8,.01],[0,0,0],34],
+ far:[[1.7,.95,-3.1],[.45,.6,-1.6],30],pil:[[1.8,1.1,3.2],[.5,.7,1.5],30],rue:[[2.6,.6,-1.9],[.8,.4,-1.1],28],tpp:[[0,2.3,6.2],[0,1,0],50],alto:[[4,4,-4],[0,.5,0],30],apil:[[2.0,1.7,-2.2],[.6,1.05,-.7],22],ven:[[3,1.25,.6],[.5,1.05,.1],30] };
+window.S=s; window.THREE=THREE; window.VEH=VEH;
+let listo=()=>{};
+if(modo==='coche'){ const c=VEH.createPlayerCar({color:Q.get('c')?parseInt(Q.get('c'),16):0xb3202a}); window.car=c; s.add(c.group); const st={steer:+(Q.get('steer')||0),spin:[0,0,0,0],susp:[0,0,0,0],speed:+(Q.get('vel')||0)/3.6,rpm:+(Q.get('rpm')||900),gear:+(Q.get('gear')||1)}; c.update(st); await new Promise(r=>setTimeout(r,130)); for(let i=0;i<25;i++)c.update(st); if(noche)c.setLights({head:1,brake:+(Q.get('fr')||0),reverse:0,left:0,right:0,night:1}); else c.setLights({head:+(Q.get('luz')||0),brake:+(Q.get('fr')||0),reverse:+(Q.get('ma')||0),left:+(Q.get('iz')||0),right:+(Q.get('de')||0),night:0});
+ const e=c.driverEye; const ve=(k,x,y,z,f,dx=0,dy=0,dz=0)=>V[k]=[[e.x+dx,e.y+dy,e.z+dz],[e.x+dx+x,e.y+dy+y,e.z+dz+z],f]; ve('int',0,-.12,-1,68); ve('intd',1,-.3,-1,68); ve('inti',-1,-.2,-.7,68); ve('intb',.05,-.75,-1,68); ve('cua',0,-.5,-1,30); ve('cen2',.55,-.55,-1,40); ve('vol',0,-.62,-.75,45); ve('atr',.8,-.3,1,75); ve('man',.0,-.55,-.8,50,.0,.05,.1); ve('intr',.9,-.15,1,68); ve('esi',-.8,-.25,-1.05,22); ve('int0',0,0,-1,68);
+ let t=0,mm=0; c.group.traverse(o=>{if(o.isMesh){mm++;t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3}}); console.log('coche tris',t,'mallas',mm);
+ listo=k=>c.setInteriorView(/^(int|cua|cen2|vol|atr|man|esi)/.test(k)); }
+window.escena?.();
+if(modo==='flota'||modo==='tranvia'){ 
+ // Flota en fila (cerca y lejos) o tranvía en curva
+ const M=new THREE.Matrix4(), rot=new THREE.Matrix4();
+ if(modo==='flota'){ const f=new VEH.FleetRenderer(s,{maxPerType:4}); window.flota=f; if(Q.get('cam')){ const q=Q.get('cam').split(',').map(Number); for(let i=0;i*7<q.length;i++) V['q'+i]=[q.slice(i*7,i*7+3),q.slice(i*7+3,i*7+6),q[i*7+6]]; } const solo=Q.get('t'), lej=Q.get('l')==='1', luz={brake:+(Q.get('fr')||0),head:noche?1:0,left:+(Q.get('iz')||0),right:+(Q.get('de')||0),steer:+(Q.get('steer')||0),spin:.3,driver:1,seed:+(Q.get('s')||.37)}; f.begin();
+if(Q.get('n')){ const n=+Q.get('n'), t0=performance.now(); for(let rep=0;rep<20;rep++){ f.begin(); for(let k=0;k<n;k++){ const i=k%VEH.FLEET.length; M.makeRotationY(k%2?0:Math.PI).setPosition((k%25)*4-48,0,-(k/25|0)*9-10); f.add(i,M,VEH.FLEET[i].colors[k%VEH.FLEET[i].colors.length],luz,k>=50); } f.end(); } console.log('add x',n,'en ms',((performance.now()-t0)/20).toFixed(3)); V.masa=[[0,9,8],[0,0,-30],60]; }
+  else if(solo!==null){ f.add(+solo,M,Q.get('c')?parseInt(Q.get('c'),16):VEH.FLEET[+solo].colors[+(Q.get('k')||3)%VEH.FLEET[+solo].colors.length],luz,lej); const L=VEH.FLEET[+solo].length,k=L/4.2; for(const [n,p,h,a] of [['34d',[3.3,1.5,-4.4],.65,29],['34t',[-3.3,1.6,4.4],.65,29],['lat',[9,1.2,0],.7,24],['alto',[4,4.2,-3.5],.4,32],['fre',[0,1,-8],.75,20],['tra',[0,1.2,8],.75,20]]) V[n]=[p.map(v=>v*k),[0,h*Math.sqrt(k)*(k>1.5?1.5:1),0],a]; }
+  else if(Q.get('comp')){ let x=0; VEH.FLEET.forEach((t,i)=>{ for(const l of [0,1]){ M.makeRotationY(Q.get('comp')==='2'?Math.PI-.6:.6).setPosition(x,0,l*9); f.add(i,M,t.colors[(i*3+1)%t.colors.length],luz,!!l);} x+=i>5?5:3.4; }); V.comp=[[14,7,-34],[15,-1.2,4],38]; }
+  else { let x=-9; VEH.FLEET.forEach((t,i)=>{ for(const l of [0,1]){ M.makeRotationY(.45).setPosition(x+(l?0:0),0,l?-9:3); f.add(i,M,t.colors[(i*3+1)%t.colors.length],luz,!!l);} x+=i>5?4.6:3.1; }); V.fila=[[2,7,-30],[4,.6,-3],32]; V.filb=[[14,5,20],[3,.8,0],40]; }
+  f.end(); }
+ else { const t=new VEH.TramModel(s); window.tram=t; t.setLights(noche?1:0); const g=+(Q.get('curva')||0); let a=0,x=0,z=-16; VEH.TramModel.MODULES.forEach((m,i)=>{ const L=m.length/2, sx=Math.sin(a), cz=Math.cos(a); M.makeRotationY(a).setPosition(x+sx*L,0,z+cz*L); t.setModule(i,M); x+=sx*2*L; z+=cz*2*L; a+=g; }); V.t1=[[9,3,-25],[0,1.4,-9],34]; V.t2=[[-14,5,18],[0,1.4,4],40]; V.t3=[[26,3,0],[0,1.6,0],64]; V.t4=[[3.5,1.7,-21],[0,1.7,-14],40]; }
+}
+window.V=V; const n=vistas.length, cols=+(Q.get('cols')||Math.ceil(Math.sqrt(n))), filas=Math.ceil(n/cols), w=innerWidth/cols|0, h=innerHeight/filas|0;
+r.setScissorTest(true);
+vistas.forEach((k,i)=>{ const v=V[k]; const c=new THREE.PerspectiveCamera(v[2],w/h,.08,300); c.position.set(...v[0]); c.lookAt(...v[1]); const x=(i%cols)*w,y=innerHeight-((i/cols|0)+1)*h; r.setViewport(x,y,w,h); r.setScissor(x,y,w,h); listo(k); r.clear(); r.render(s,c); console.log(k,'draws',r.info.render.calls,'tris',r.info.render.triangles); });
+window.LISTO=1;
+</script>

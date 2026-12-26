@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;overflow:hidden}</style><script type=importmap>{"imports":{"three":"/vendor/three.module.min.js","three/addons/":"/vendor/jsm/"}}</script>
+<script type=module>
+// Estudio de monumentos: lm.html#clave;vista1;vista2...  vista = camX,camY,camZ,objX,objY,objZ[,fov]  (coordenadas locales). Opciones: noche, lejos, q=0
+import * as THREE from 'three'; import * as L from '/js/landmarks.js';
+const [clave,...ar]=decodeURIComponent(location.hash.slice(1)).split(';'); const op=ar.filter(a=>!/^-?[\d.]/.test(a)), vs=ar.filter(a=>/^-?[\d.]/.test(a)).map(a=>a.split(',').map(Number));
+const noche=op.includes('noche'), lejos=op.includes('lejos'), qq=(op.find(a=>a.startsWith('q='))||'q=2').slice(2);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping; r.autoClear=false; document.body.append(r.domElement);
+const s=new THREE.Scene(); const cielo=noche?0x0b1020:0x9fc3e6; s.background=new THREE.Color(cielo);
+{ // entorno: cielo mediterráneo
+  const e=new THREE.Scene(); const g=new THREE.SphereGeometry(50,32,16), p=g.attributes.position, c=[]; for(let i=0;i<p.count;i++){const y=p.getY(i)/50; const k=new THREE.Color(y>0?0xcfe2f2:0x8d8273).lerp(new THREE.Color(y>0?0x3f78bd:0x5e564b),Math.min(1,Math.abs(y)*1.6)); c.push(k.r,k.g,k.b)} g.setAttribute('color',new THREE.Float32BufferAttribute(c,3)); e.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+  s.environment=new THREE.PMREMGenerator(r).fromScene(e,.02).texture; s.environmentIntensity=noche?.12:.75; }
+if(op.includes('perfil')){const P=L._Obra.prototype,T={};let prof=0;for(const k of ['columna','estatua','balaustrada','pinaculo','torno','cupula','jarron','pilastra','cornisa','faja','fronton','escudo','extru','hueco','caja','tapa','cara','tronco']){const f=P[k];P[k]=function(...a){const n=this.f.i.length,q=f.apply(this,a);T[k]=T[k]||[0,0];T[k][0]++;T[k][1]+=(this.f.i.length-n)/3;return q}} window.PERF=T; setTimeout(()=>console.log(JSON.stringify(T)),0)}
+const lm=L.LANDMARKS?.find(l=>l.key===clave); const t0=performance.now(); let g=lm?lm.build(+qq):L[clave](); const ms=performance.now()-t0; if(lejos)g=g.userData.farMesh; s.add(g); if(noche)g.userData.setNight?.(1);
+const bb=new THREE.Box3().setFromObject(g), R=bb.getBoundingSphere(new THREE.Sphere()).radius;
+const l=new THREE.DirectionalLight(noche?0x8090c0:0xfff0d8,noche?.25:3.4); const az=(+(op.find(a=>a.startsWith('sol='))||'sol=215').slice(4))*Math.PI/180; l.position.set(Math.sin(az)*300,260,-Math.cos(az)*300); l.castShadow=true; l.shadow.mapSize.set(4096,4096); Object.assign(l.shadow.camera,{left:-R*1.1,right:R*1.1,top:R*1.1,bottom:-R*1.1,near:1,far:1200}); l.shadow.normalBias=.08; l.shadow.bias=-.0004; s.add(l);
+const p=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),new THREE.MeshStandardMaterial({color:0x8a8378,roughness:.95})); p.rotation.x=-Math.PI/2; p.receiveShadow=true; s.add(p);
+{const h=new THREE.Mesh(new THREE.CapsuleGeometry(.25,1.2,4,8),new THREE.MeshStandardMaterial({color:0xc02020})); h.position.set(vs[0]?.[3]??0,.85,(vs[0]?.[5]??0)); /* persona de escala */ }
+r.setScissorTest(true); const n=vs.length||1, cols=n>1?2:1, rows=Math.ceil(n/cols), W=innerWidth/cols, H=innerHeight/rows; r.clear();
+(vs.length?vs:[[bb.max.x+R,R,bb.max.z+R,0,R*.3,0]]).forEach((v,i)=>{const c=new THREE.PerspectiveCamera(v[6]||45,W/H,.3,4000); c.position.set(v[0],v[1],v[2]); c.lookAt(v[3],v[4],v[5]); const x=(i%cols)*W,y=innerHeight-(Math.floor(i/cols)+1)*H; r.setViewport(x,y,W,H); r.setScissor(x,y,W,H); r.clear(); r.render(s,c)});
+console.log(clave,'tris',g.userData.triangulos??g.geometry.index.count/3,'mallas',g.children.length||1,'far',g.userData.farMesh?g.userData.farMesh.geometry.index.count/3:'-','ms',ms.toFixed(0),'caja',[bb.min,bb.max].map(b=>[b.x,b.y,b.z].map(v=>v.toFixed(1)).join(',')).join(' / ')); window.listo=1;
+</script>

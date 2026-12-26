@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Murcia en bici</title>
+<meta name="claude:search" content="Juego 3D en primera persona por la ciudad de Murcia: se pedalea, se conduce o se camina por sus calles reales, de donde se quiera a donde se quiera, con tráfico, semáforos, tranvía, peatones, meteorología y hora del día. Simulador de bicicleta y de coche con mapa y navegador.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+<style>
+@font-face{font-family:Signika;font-weight:400;src:url(./tipos/signika-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Signika;font-weight:600;src:url(./tipos/signika-600.woff2) format("woff2");font-display:swap}
+/* 1rem = 10 px en una ventana de 1280×720; crece con pantallas mayores y no encoge en las pequeñas */
+:root{--papel:#dfe5e0;--barra:#b6bfb9;--celda:#c6cec8;--tinta:#13181a;--apunte:#3d4744;--lejos:#737e78;--verde:#1f5f4b;--sobre:#f0f4f0;--rojo:#b5380f;--agua:#3f7f92;--agua2:#6db0c3;font-size:max(62.5%,min(.78125vw,1.3889vh,25px))}
+.noche{--papel:#98a19d;--barra:#7a8481;--celda:#848e8a;--tinta:#0b0e0f;--apunte:#1a201f;--lejos:#47514e;--verde:#164537;--sobre:#dbe2dd;--rojo:#7d2106;--agua:#235162}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#13181a}
+body{color:var(--tinta);font:400 1.7rem/1.3 Signika,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;touch-action:manipulation}
+h1,p,dl,dd{margin:0}h1{font-size:2.6rem;font-weight:600;line-height:1.1}a{color:inherit}
+:focus{outline:none}:focus-visible{outline:.4rem solid var(--tinta);outline-offset:.3rem;z-index:3}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* ---- botones: lo que se toca tiene fondo propio; lo elegido va en negro ---- */
+.via{display:flex;gap:.2rem}.via button{min-width:4.6rem;justify-content:center}.via button,.cel{position:relative;display:flex;align-items:center;min-height:4.4rem;padding:0 1.35rem;background:var(--papel);white-space:nowrap}
+
+.via [aria-pressed=true],.cel[aria-pressed=true]{background:var(--tinta)!important;color:var(--papel)}.cel[aria-pressed=true] kbd{color:inherit}
+.via button:focus-visible,.cel:focus-visible{outline-color:var(--papel);outline-offset:-.7rem;outline-width:.3rem;box-shadow:0 0 0 .4rem var(--tinta)}
+.verde{display:flex;align-items:center;background:var(--verde);color:var(--sobre);font-size:3rem;font-weight:600;min-height:7.6rem;padding:0 2.2rem;width:100%}
+.verde:focus-visible{outline-color:var(--sobre);outline-offset:-1rem}
+.enl{min-height:4.4rem;padding:0 .4rem;text-decoration:underline;text-decoration-thickness:.2rem;text-underline-offset:.4rem;white-space:nowrap}
+
+/* ---- inicio y pausa ---- */
+#panel,#llegada{opacity:.999} /* sin esto, algunas versiones de Chromium dejan de pintar el 3D que asoma por encima */
+#panel{position:fixed;left:0;right:0;bottom:0;background:var(--papel);display:grid;grid-template:auto auto/29rem 56rem minmax(0,1fr);z-index:4}
+.jugando #panel{display:none}.jugando.pausa #panel{display:grid;grid-template-columns:29rem minmax(0,1fr) 50rem}
+#cab{padding:2.2rem 0 2.2rem max(2.4rem,env(safe-area-inset-left));display:flex;flex-direction:column;gap:1rem}
+#cab .hueco{flex:1}#sub{line-height:1.35}
+.jugando #salir,.jugando #continuar,body:not(.jugando) #seguir,body:not(.lista) #salir,.lista #cargando,body:not(.jugando) #acciones,.jugando #viaje{display:none}
+#continuar{flex-direction:column;align-items:flex-start;justify-content:center;background:var(--celda);white-space:normal;padding:.9rem 1.4rem;line-height:1.25}#continuar b{font-weight:600}
+#cargando{background:var(--celda);padding:1.2rem 1.4rem 1.4rem}#pct{display:block;font-size:3rem;font-weight:600;line-height:1.1}#paso{font-size:1.6rem;line-height:1.25;display:block;min-height:4rem}.pista{height:1rem;background:var(--papel);margin:.8rem 0}#barra{height:100%;background:var(--tinta);transform:scaleX(0);transform-origin:0 0}
+#aviso{background:var(--rojo);color:#fff;padding:1.2rem 1.4rem;font-size:1.6rem}
+#dibujo{position:relative;overflow:hidden}#dib{position:absolute;inset:0;width:100%;height:100%}
+.jugando #dibujo{min-height:24rem}#viaje{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 5rem;gap:1.4rem .4rem;align-content:center;padding:1.8rem 0 2rem 2.4rem}
+.campo{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .3rem}.campo label{grid-column:1/-1;font-size:1.6rem;line-height:1.25}.campo input{width:100%;height:5rem;border:0;border-radius:0;padding:0 1.3rem;background:var(--sobre);color:var(--tinta);font:600 1.9rem Signika,sans-serif;box-shadow:inset 0 -.3rem 0 var(--tinta);-webkit-user-select:text;user-select:text}.campo input::placeholder{color:var(--apunte);font-weight:400;opacity:1}.campo input:focus-visible{outline-offset:-.1rem}
+.enplano svg{display:none;width:1.8rem;height:2.6rem;fill:currentColor}.campo input{text-overflow:ellipsis}.campo .enplano,#cambia{background:var(--celda);min-height:5rem;padding:0 1.3rem;white-space:nowrap}#cambia{grid-column:2;grid-row:1/3;margin-top:2.3rem;display:grid;place-items:center;padding:0}#cambia svg{width:2.6rem;height:4.4rem;fill:currentColor}
+.sugiere{display:none;position:absolute;left:2.4rem;right:0;bottom:100%;z-index:6;background:var(--barra);padding:.5rem;max-height:var(--alto);overflow:auto}.campo.abierto{z-index:6}.campo.abierto .sugiere{display:block}.campo.vacio{position:relative}.vacio .sugiere{left:0;bottom:auto;top:100%}.sugiere ul{list-style:none;margin:0;padding:0;display:grid;gap:.2rem}.sugiere li{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;min-height:4.4rem;padding:.4rem 1.2rem;background:var(--papel);cursor:pointer;line-height:1.2}.sugiere li small{font-size:1.5rem;color:var(--apunte);text-align:right}.sugiere li[aria-selected=true]{background:var(--tinta);color:var(--papel)}.sugiere li[aria-selected=true] small{color:inherit}
+.nada{padding:.8rem .8rem .4rem}.nada p{padding-bottom:1rem;font-weight:600}.nada div{display:flex;flex-wrap:wrap;gap:.4rem}.cancela{display:none}.nota{grid-column:1/-1;font-size:1.6rem}.campo.abierto .nota{display:none}
+#dib text{font:400 1.6rem Signika,sans-serif;fill:var(--apunte);paint-order:stroke;stroke:var(--papel);stroke-width:.5rem;stroke-linejoin:round}
+#acciones{padding:2.2rem max(2.4rem,env(safe-area-inset-right)) 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-content:start}
+#acciones .cel{background:var(--celda);min-height:5rem}
+kbd{font:400 1.5rem Signika,sans-serif;margin-left:auto;padding-left:1rem;color:var(--apunte)}.tactil kbd{display:none}
+.vol{display:flex;background:var(--celda);align-items:center;padding-left:1.35rem}.vol span{flex:1;white-space:nowrap}.vol button{width:5rem;height:5rem;font-size:2.4rem;font-weight:600;text-align:center}
+#opciones{grid-column:1/-1;background:var(--barra);padding:1.2rem max(2.4rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(2.4rem,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;position:relative}
+.op{display:flex;align-items:center;position:relative}.op.modo .via button,#motor{min-height:4.8rem}
+.sube{display:block;background:var(--papel);min-height:4.8rem;min-width:12.5rem;padding:.4rem 3rem .3rem 1.1rem;position:relative;white-space:nowrap;line-height:1.2}.sube small{display:block;font-size:1.4rem;color:var(--apunte)}.sube span{font-weight:600;font-size:1.6rem}.sube:after{content:"";position:absolute;right:.9rem;top:50%;margin-top:-.4rem;border:.6rem solid transparent;border-bottom:.8rem solid var(--tinta);border-top:0}
+.op:not(.modo)>.via,.caja{display:none}.op.abierta>.via,.op.abierta>.caja{display:grid;position:absolute;left:0;bottom:calc(100% + .2rem);z-index:5;background:var(--barra);padding:.6rem;gap:.2rem;min-width:100%}.op.abierta>.via{grid-template-rows:repeat(5,auto);grid-auto-flow:column}.op.abierta>.via button{min-width:12rem;justify-content:flex-start}
+.op.abierta>.sube{background:var(--tinta);color:var(--papel)}.op.abierta>.sube small{color:inherit}.op.abierta>.sube:after{border-bottom-color:var(--papel)}
+.op.mas{position:static}.op.abierta>.caja{left:auto;right:2.4rem;bottom:100%;min-width:0;width:max-content;padding:1.2rem 1.4rem;gap:.8rem}.fila{display:flex;align-items:center}.tit{width:11.4rem;flex:none;white-space:nowrap;font-size:1.6rem}
+#motor{margin-left:.8rem}body:not([data-modo=bici]) #motor{display:none}#motor i{width:1.8rem;height:1.8rem;margin-right:.9rem;border:.3rem solid currentColor}#motor[aria-pressed=true]{background:var(--papel)!important;color:var(--tinta)}#motor[aria-pressed=true] i{background:currentColor;box-shadow:inset 0 0 0 .2rem var(--papel)}
+#wx{font-size:1.5rem;line-height:1.3;flex:1}#wx>span{display:block}#wx button{min-height:4.4rem;text-decoration:underline}#recarga{font-size:1.6rem}#recarga button{text-decoration:underline;min-height:4.4rem;font-weight:600}
+.fin{margin-left:auto;display:flex;gap:1.6rem}
+
+/* ---- jugando ---- */
+#hud,#mandos{position:fixed;inset:0;pointer-events:none;z-index:2;visibility:hidden}.jugando #hud{visibility:visible}.pausa #hud,.pausa #mandos,body:has(#mapa:not([hidden])) #hud,body:has(#mapa:not([hidden])) #mandos,body:has(#llegada:not([hidden])) #hud,body:has(#llegada:not([hidden])) #mandos{visibility:hidden!important}
+/* la indicación sale por el lado hacia el que hay que girar */
+#placa{position:absolute;top:28%;background:var(--papel);max-width:min(46rem,calc(100% - 2rem));display:flex;gap:1.6rem;align-items:center;padding:1rem 2.2rem 1rem 1.6rem;left:0;transition:transform .2s}
+#placa.der{left:auto;right:0;flex-direction:row-reverse;padding:1rem 1.6rem 1rem 2.2rem}#placa div{text-wrap:balance}#placa.no{transform:translateX(-105%);visibility:hidden}#placa.der.no{transform:translateX(105%)}
+#placa svg{width:5.6rem;height:5.6rem;flex:none}#pd{font-size:3.4rem;font-weight:600;line-height:1.05}#pc{font-size:2.1rem;line-height:1.2}#po{font-size:1.6rem;color:var(--apunte)}
+[data-modo=coche] #placa{top:7rem}
+#avisos{position:absolute;left:0;top:2.4rem;max-width:min(52rem,70%);display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+#msg,#calle{background:var(--tinta);color:var(--sobre);padding:.8rem 1.8rem .8rem 2.4rem;font-size:1.8rem;display:none}#msg.si,#calle.si{display:block}#msg.si+#calle{display:none}
+/* velocidad y datos cuando no hay manillar ni salpicadero a la vista */
+#veloc{position:absolute;left:0;bottom:0;width:27rem;background:var(--papel);padding:.8rem 1.6rem 1rem 2.4rem;pointer-events:auto;display:grid;grid-template:auto auto auto/auto 1fr;align-items:end;column-gap:.8rem;text-align:left}
+.aparato #veloc{display:none}#vel{font-size:6.4rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}#veloc small{font-size:1.5rem;padding-bottom:1.2rem;display:flex;justify-content:space-between;align-items:end}#queda2{text-align:right;line-height:1.25;font-size:1.6rem}
+.res{grid-column:1/-1;height:.6rem;background:var(--barra);margin:.2rem 0 .5rem}#res{height:100%;background:var(--tinta);transform-origin:0 0}[data-modo=pie] .res{display:none}
+.datos{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;font-size:1.6rem;font-weight:600;white-space:nowrap}
+#lim{position:absolute;right:0;top:-5.6rem;width:5.6rem;height:5.6rem;border-radius:50%;background:#f3f3ef;border:.7rem solid #b8121e;color:#111;font-weight:600;font-size:2.5rem;line-height:4.2rem;text-align:center}#lim.mal{background:#b8121e;color:#fff}
+#tabla{position:absolute;right:0;top:0;display:flex;gap:.2rem;pointer-events:auto;visibility:hidden}.jugando.raton #tabla,.jugando.tactil #tabla,.jugando #tabla:focus-within{visibility:inherit}
+#tabla button{display:flex;align-items:center;min-height:4.6rem;padding:0 1.5rem;background:var(--papel);font-weight:600}#tabla [aria-pressed=true]{background:var(--tinta);color:var(--papel)}#tabla [aria-pressed=true] kbd{color:inherit}
+#tabla kbd{padding-left:.8rem}
+.jugando.tactil #mandos{visibility:visible}#mandos>*{position:absolute;pointer-events:auto;touch-action:none}
+#palanca{left:max(1.4rem,env(safe-area-inset-left));bottom:2.6rem;width:17rem;height:7.4rem}#palanca:before{content:"";position:absolute;inset:0;background:var(--papel);opacity:.62}
+#bola{position:absolute;left:5.9rem;top:.5rem;width:5.2rem;height:6.4rem;background:var(--tinta)}#bola:after{content:"";position:absolute;inset:1.8rem .7rem;background:linear-gradient(90deg,var(--papel) .4rem,transparent 0 calc(50% - .2rem),var(--papel) 0 calc(50% + .2rem),transparent 0 calc(100% - .4rem),var(--papel) 0)}
+#mandos button{font-size:1.8rem;font-weight:600;text-align:center;background:var(--papel)}#mandos button:active{background:var(--sobre)}
+#mandos #pedal{right:0;bottom:0;width:11rem;height:13.2rem;background:var(--tinta);color:var(--papel);font-size:2.1rem}#mandos #pedal:active{background:var(--verde);color:var(--sobre)}
+#esprint{right:0;bottom:13.4rem;width:11rem;height:5rem}#freno{right:11.2rem;bottom:0;width:9rem;height:9.6rem}#timbret{right:0;bottom:18.6rem;width:11rem;height:5rem}
+[data-modo=coche] #esprint,[data-modo=pie] #timbret{display:none}[data-modo=coche] #timbret{bottom:13.4rem}
+
+/* ---- plano, llegada, controles y fuentes ---- */
+#mapa{position:fixed;inset:0;background:var(--papel);z-index:6}#plano{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#mapa p{position:absolute;left:0;top:0;background:var(--tinta);color:var(--sobre);padding:1rem 2.2rem 1rem 2.4rem;pointer-events:none}
+#plano:focus-visible{outline:0;z-index:0}#pie{position:absolute;left:0;bottom:0;display:flex;max-width:calc(100% - 13rem)}#pie .verde{width:auto;min-height:6.2rem;padding:.6rem 3rem .7rem 2.4rem;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2}#aquib{font-size:2.2rem;font-weight:600}#aquitxt{font-size:1.6rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#cierramapa{background:var(--tinta);color:var(--sobre);min-height:6.2rem;padding:0 2.4rem;font-weight:600;flex:none}
+#lupa{position:absolute;right:0;bottom:0;display:flex;gap:.2rem}#lupa button{width:6.2rem;height:6.2rem;background:var(--tinta);color:var(--sobre);font-size:3rem;text-align:center}
+#llegada{position:fixed;left:0;right:0;bottom:0;height:39rem;background:var(--papel);z-index:5;display:flex;flex-direction:column}#llegada h1{margin:2.2rem 2.4rem .4rem;font-size:2.8rem}
+#hechos{margin:0 2.4rem;font-size:1.8rem;line-height:1.45}#hechos b{font-weight:600;white-space:nowrap}
+#perfil{width:100%;flex:1;min-height:0;display:block}#perfil text{font-family:Signika,sans-serif;fill:var(--tinta)}
+#finales{display:flex;background:var(--tinta);min-height:6.4rem}#finales .verde{width:auto;min-height:0;font-size:2.3rem;padding:0 3rem 0 2.4rem}#finales .cel{background:var(--tinta);color:var(--papel);padding:0 2.4rem;font-size:1.8rem;font-weight:600}
+.libro{position:fixed;left:0;right:0;bottom:0;min-height:52rem;max-height:100%;display:flex;flex-direction:column;align-items:flex-start;background:var(--papel);z-index:7;overflow:auto;padding:2.6rem 4rem 0 2.4rem}
+.libro dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 3rem;max-width:96rem;margin:1.4rem 0}.libro dt{font-weight:600;padding:.6rem 0}.libro dd{padding:.6rem 0;max-width:66ch}.libro p{max-width:66ch}
+.libro .dos{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);max-width:110rem}.libro .verde{position:sticky;bottom:0;width:auto;flex:none;margin:auto 0 0 -2.4rem;min-height:6.2rem;font-size:2.4rem;padding-right:3rem}
+.tactil .teclado,body:not(.tactil) .dedos{display:none!important}
+
+/* en táctil la velocidad va arriba, para no tapar el manillar ni el cuadro */
+.tactil #veloc{bottom:auto;padding:.5rem 1.4rem .6rem;grid-template:auto auto/auto 1fr;column-gap:1rem;align-items:center}.tactil #vel{font-size:4.8rem;grid-row:1/3;min-width:5.4rem}.tactil #veloc small{padding:0;align-items:center}.tactil #queda2{font-size:1.7rem}.tactil .res{display:none}.tactil .datos{grid-column:2;font-size:1.5rem}.tactil[data-modo=coche] .datos{display:none}
+.tactil #lim{top:.5rem;right:1rem;width:4.8rem;height:4.8rem;border-width:.6rem;font-size:2.1rem;line-height:3.6rem}.tactil #veloc:has(#lim:not([hidden])){padding-right:7rem}
+/* sólo donde hay puntero que se posa */
+@media(hover:hover){.via button:hover,.cel:hover,.sube:hover{background:var(--sobre)}.verde:hover{background:var(--tinta)}#acciones .cel:hover{background:var(--sobre)}.vol button:hover{background:var(--sobre)}#tabla button:hover{background:var(--sobre)}#finales .cel:hover{text-decoration:underline;text-underline-offset:.4rem}}
+/* ---- vertical ---- */
+@media(max-width:700px){
+#panel,.jugando.pausa #panel{height:auto;max-height:100%;grid-template:none/minmax(0,1fr);overflow:auto}
+#cab{padding:1.6rem 1.4rem 0;display:contents}#cab>*{margin:0 1.4rem}#cab>h1{margin-top:1.6rem;order:-3}#sub{order:-3;margin-top:.4rem!important}#continuar{order:-2;margin-top:1rem!important}.hueco{display:none}#dibujo{order:-2;height:15rem}#viaje{order:-1;padding:.8rem 1.4rem 1.6rem;gap:1rem .4rem}#dib text{font-size:1.5rem}
+.verde{margin:0!important;min-height:6.6rem;font-size:2.8rem;padding:0 1.4rem}#cargando{margin:0!important;padding:1rem 1.4rem}#paso{min-height:0}#aviso{margin:0!important}
+.jugando #dibujo{display:none}#acciones{padding:1.4rem;gap:.6rem;order:-1}#acciones .cel,.vol{font-size:1.65rem}.vol button{width:4.4rem}
+#opciones{padding:.8rem 1.4rem max(1rem,env(safe-area-inset-bottom));gap:.6rem;display:grid;grid-template-columns:repeat(6,1fr)}.op{display:block;grid-column:span 2}.op.modo{grid-column:1/-1;display:flex}.op.modo .via{flex:1}.op.modo .via button{flex:1;justify-content:center;padding:0 .6rem}
+.sube{width:100%;min-width:0}.op.tiempo{grid-column:span 4}#wx{grid-column:1/-1;font-size:1.45rem}.op.mas{grid-column:span 3;}.op.mas .sube{width:auto}.op.abierta>.caja{left:1.4rem;right:1.4rem;width:auto}.fila{display:block}.tit{display:block;width:auto;padding-bottom:.3rem}.fila .via button{flex:1 1 auto;padding:0 .6rem}.fin{grid-column:span 3;justify-content:flex-end;margin:0;gap:1.2rem}
+#avisos{top:11.6rem;max-width:92%}#msg,#calle{padding:.7rem 1.4rem;font-size:1.65rem}#placa,[data-modo=coche] #placa{top:16.4rem;gap:1.2rem;padding:.8rem 1.6rem .8rem 1.2rem}body:not(.tactil) #placa{top:11.4rem}body:not(.tactil) #avisos{top:5.4rem}#placa.der{padding:.8rem 1.2rem .8rem 1.6rem}#placa svg{width:4.8rem;height:4.8rem}#pd{font-size:2.8rem}#pc{font-size:1.8rem}
+#tabla{left:0}#tabla button{flex:1 1 auto;justify-content:center;padding:0 .4rem;font-size:1.6rem}.tactil #veloc{top:4.8rem;width:100%}
+#llegada{height:54rem;max-height:94%}#llegada h1{font-size:2.4rem;margin:1.6rem 1.4rem .4rem}#hechos{margin:0 1.4rem;font-size:1.7rem}#finales{flex-wrap:wrap}#finales .verde{width:100%;margin:0;height:6rem;order:2;padding:0 1.4rem}#finales .cel{flex:1;min-height:5.4rem;padding:0 1.4rem}
+.libro{padding:1.8rem 1.4rem 0;min-height:100%}.libro dl,.libro .dos{grid-template-columns:minmax(0,1fr)}.libro dt{padding:.8rem 0 0}.libro dd{padding:.1rem 0 .3rem}.libro .verde{margin:auto 0 0 -1.4rem!important;width:calc(100% + 2.8rem)}#mapa p{padding:1rem 1.4rem}#pie{right:0;max-width:none;flex-direction:row}#pie .verde{flex:1;padding:.6rem 1.4rem .7rem}#lupa{bottom:7rem}}
+/* ---- móvil apaisado ---- */
+@media(max-height:480px) and (min-width:701px){
+#panel{height:100%;grid-template:minmax(0,1fr) auto/21rem 37rem minmax(0,1fr)}.jugando.pausa #panel{grid-template-columns:21rem minmax(0,1fr)}#viaje{padding:.8rem 0 .8rem 1.4rem;gap:.8rem .4rem}.jugando #dibujo{display:none}#cab{padding-top:1.2rem;padding-bottom:1.2rem;gap:.7rem}h1{font-size:2.2rem}.verde{min-height:5.6rem;font-size:2.6rem;padding:0 1.6rem}#continuar{padding:.6rem 1.1rem;font-size:1.55rem}
+#acciones{padding:1.2rem max(1.8rem,env(safe-area-inset-right)) 1.2rem 1.8rem;gap:.6rem}#acciones .cel{min-height:4.6rem}.vol button{height:4.6rem}
+#opciones{padding-top:.8rem;padding-bottom:max(.8rem,env(safe-area-inset-bottom));gap:.6rem .8rem;flex-wrap:wrap}.op.modo .via button,#motor,.sube{min-height:4.6rem}.sube{min-width:0}#motor{margin-left:.4rem}.via button,.cel{font-size:1.6rem;padding:0 1.1rem}.enl{font-size:1.6rem}#wx{flex:1 1 12rem;font-size:1.4rem}.fin{gap:1rem}
+#avisos{top:0;max-width:44%}.tactil #avisos{top:6.4rem}#msg,#calle{font-size:1.6rem;padding:.7rem 1.4rem}#placa,[data-modo=coche] #placa{top:10.8rem;padding:.6rem 1.8rem .6rem 1.2rem;gap:1.2rem}#placa.der{padding:.6rem 1.2rem .6rem 1.8rem}#placa svg{width:4.4rem;height:4.4rem}#pd{font-size:2.6rem}#pc{font-size:1.8rem}
+.tactil #veloc{top:0;width:33rem}
+#mandos #pedal{height:10.4rem}#esprint{bottom:10.6rem;height:4.6rem}#timbret{bottom:15.4rem;height:4.6rem}[data-modo=coche] #timbret{bottom:10.6rem}#freno{height:8.4rem}
+#llegada{height:auto;top:6%}#llegada h1{margin:1.2rem 2.4rem .2rem;font-size:2.2rem}#hechos{font-size:1.6rem}#finales{min-height:5.6rem}#finales .verde{font-size:2.1rem}
+.libro{padding-top:1.6rem;min-height:100%}.libro .verde{width:calc(100% + 6.4rem)}.libro dl{margin:.8rem 0}}
+@media(max-height:480px),(max-width:700px){.campo .enplano span{display:none}.campo .enplano svg{display:block}.campo .enplano{width:5rem;padding:0;display:grid;place-items:center}.campo.abierto{position:fixed;inset:0;z-index:9;background:var(--papel);padding:1.2rem 1.4rem;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto auto}.campo.abierto .sugiere{position:static;grid-column:1/-1;max-height:none;margin:.6rem -1.4rem 0;padding:.6rem 1.4rem}.campo.abierto .cancela{display:block;min-height:4.4rem;padding:0 1rem;background:var(--celda)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="lienzo" aria-label="Vista en primera persona de Murcia"></canvas>
+<main id="panel">
+<div id="cab"><h1 id="titulo">Murcia en bici</h1><p id="sub"></p>
+<button id="continuar" class="cel" hidden><b>Seguir el último viaje</b><span id="continuartxt"></span></button><div class="hueco"></div>
+<p id="aviso" role="alert" hidden></p><div id="cargando"><b id="pct">0 %</b><div class="pista"><div id="barra"></div></div><span id="paso">Preparando la ciudad</span></div>
+<button id="salir" class="verde">Salir</button><button id="seguir" class="verde">Seguir</button></div>
+<div id="viaje" role="group" aria-label="Recorrido">
+<div class="campo"><label for="salida">Salida</label><input id="salida" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="lsalida" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="enplano" aria-label="Salida: marcar en el plano"><svg viewBox="0 0 22 32" aria-hidden="true"><path d="M11 32L2.200 17A11 11 0 1 1 19.800 17zM11 6.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 0 0 0-9z" fill-rule="evenodd"/></svg><span>En el plano</span></button><button class="cancela">Cancelar</button><p class="nota" role="status" hidden></p><div class="sugiere" tabindex="-1"><ul id="lsalida" role="listbox" aria-label="Salida"></ul><div class="nada" role="status" hidden><p>No encuentro esa dirección.</p><div><button class="cel circular">Salir desde la Plaza Circular</button><button class="cel marca">Marcarlo en el plano</button></div></div></div></div>
+<div class="campo"><label for="destino">Destino</label><input id="destino" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="ldestino" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="enplano" aria-label="Destino: marcar en el plano"><svg viewBox="0 0 22 32" aria-hidden="true"><path d="M11 32L2.200 17A11 11 0 1 1 19.800 17zM11 6.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 0 0 0-9z" fill-rule="evenodd"/></svg><span>En el plano</span></button><button class="cancela">Cancelar</button><p class="nota" role="status" hidden></p><div class="sugiere" tabindex="-1"><ul id="ldestino" role="listbox" aria-label="Destino"></ul><div class="nada" role="status" hidden><p>No encuentro esa dirección.</p><div><button class="cel circular">Ir a la Plaza Circular</button><button class="cel marca">Marcarlo en el plano</button></div></div></div></div>
+<button id="cambia" aria-label="Intercambiar salida y destino"><svg viewBox="0 0 26 44" aria-hidden="true"><path d="M6 40V16H1L8.500 5L16 16H11V40zM15 4V28H10L17.500 39L25 28H20V4z"/></svg></button></div>
+<div id="dibujo"><svg id="dib" aria-hidden="true"></svg></div>
+<div id="acciones"><button class="cel" data-clic="abremapa">Ver el plano<kbd>M</kbd></button><button class="cel" data-clic="piloto" id="autop">Paseo automático<kbd>G</kbd></button><button class="cel" data-clic="camara">Cámara<kbd>C</kbd></button><button class="cel" id="reponer">Volver a la calzada<kbd>R</kbd></button><button class="cel" id="asalida">Volver a la salida</button><button class="cel" id="completa">Pantalla completa</button><div class="vol" role="group" aria-label="Volumen"><span id="voltxt">Volumen</span><button data-vol="-10" aria-label="Bajar el volumen">−</button><button data-vol="10" aria-label="Subir el volumen">+</button></div></div>
+<div id="opciones">
+<div class="op modo ini"><div class="via" data-op="modo" role="group" aria-label="Cómo vas"><button value="bici">En bici</button><button value="coche">En coche</button><button value="pie">A pie</button></div><button class="cel" id="motor" aria-pressed="false"><i></i>Con motor</button><div data-op="ebike" hidden><button value="false"></button><button value="true"></button></div></div>
+<div class="op"><button class="sube" aria-expanded="false"><small>Hora</small><span></span></button><div class="via" data-op="hora" role="group" aria-label="Hora"><button value="ahora">Ahora</button><button value="manana">Mañana</button><button value="mediodia">Mediodía</button><button value="tarde">Tarde</button><button value="noche">Noche</button></div></div>
+<div class="op tiempo ini"><button class="sube" aria-expanded="false"><small>Tiempo</small><span></span></button><div class="via" data-op="tiempo" role="group" aria-label="Tiempo"><button value="real">El de ahora</button><button value="despejado">Despejado</button><button value="nubes">Nubes</button><button value="cubierto">Cubierto</button><button value="lluvia">Lluvia</button><button value="tormenta">Gota fría</button><button value="niebla">Niebla</button><button value="viento">Viento</button><button value="calima">Calima</button></div></div>
+<p id="wx"><span id="wxtxt"></span><span id="wxfuente"></span></p>
+<div class="op mas"><button class="sube" aria-expanded="false"><span>Más opciones</span></button><div class="caja">
+<div class="fila"><span class="tit">Tráfico</span><div class="via" data-op="trafico" role="group" aria-label="Tráfico y gente"><button value="nada">Nada</button><button value="poco">Poco</button><button value="normal">Normal</button><button value="hora">Hora punta</button></div></div>
+<div class="fila"><span class="tit">Imagen</span><div class="via" data-op="calidad" role="group" aria-label="Calidad de imagen"><button value="baja">Ligera</button><button value="media">Media</button><button value="alta">Alta</button></div></div>
+<div class="fila"><span class="tit">Ayuda al girar</span><div class="via" data-op="ayuda" role="group" aria-label="Ayuda al girar"><button value="si">Sí</button><button value="no">No</button></div></div>
+<p id="recarga" hidden>La imagen cambia al recargar. <button id="recargar">Recargar ahora</button></p></div></div>
+<div class="fin"><button class="enl" data-libro="controles">Controles</button><button class="enl" data-libro="fuentes">Fuentes</button></div></div>
+</main>
+<div id="hud">
+<div id="placa" class="no"><svg viewBox="0 0 56 56" aria-hidden="true"><path id="pf" fill-rule="evenodd"/><text id="pn" x="28" y="33" text-anchor="middle" font-size="20" font-weight="600"></text></svg><div><div id="pd"></div><div id="pc"></div><div id="po"></div></div></div>
+<div id="avisos"><div id="msg" role="status"></div><div id="calle"></div></div>
+<button id="veloc" data-clic="abremapa" aria-label="Velocidad y datos. Abre el plano"><span id="vel">0</span><small><span>km/h</span><span id="queda2"></span></small><div class="res"><div id="res"></div></div><div class="datos"><span id="d1"></span><span id="d2"></span><span id="d3"></span></div><div id="lim" hidden></div></button>
+<div id="tabla"><button id="timbre" class="teclado">Timbre<kbd>H</kbd></button><button id="piloto" aria-pressed="false">Automático<kbd>G</kbd></button><button id="camara">Cámara<kbd>C</kbd></button><button id="abremapa">Plano<kbd>M</kbd></button><button id="ajustes">Pausa<kbd>Esc</kbd></button></div>
+</div>
+<div id="mandos"><div id="palanca" aria-label="Dirección"><div id="bola"></div></div><button id="freno">Freno</button><button id="pedal">Pedal</button><button id="esprint">Esprintar</button><button id="timbret" data-clic="timbre">Timbre</button></div>
+<div id="mapa" hidden><canvas id="plano" tabindex="0" role="application" aria-label="Plano. Con las flechas se mueve la ficha, más y menos acercan y alejan, Intro confirma"></canvas><p id="mapatxt">Toca el sitio adonde quieres ir</p><div id="pie"><button id="aqui" class="verde" hidden><b id="aquib">Ir aquí</b><span id="aquitxt" role="status"></span></button><button id="cierramapa">Volver</button></div><div id="lupa"><button data-lupa="1.6" aria-label="Acercar">+</button><button data-lupa=".625" aria-label="Alejar">−</button></div></div>
+<section id="llegada" role="dialog" aria-labelledby="llt" hidden><h1 id="llt" data-llegada="destino"></h1><p id="hechos"></p><svg id="perfil" role="img" aria-label="Perfil de alturas del recorrido"></svg><div id="finales"><button id="llegadacerrar" class="verde">Seguir por aquí</button><button id="llegadamapa" class="cel">Otro destino</button><button id="llegadasalida" class="cel">Volver a la salida</button></div></section>
+<section class="libro" id="controles" role="dialog" aria-label="Controles" hidden><h1>Controles</h1>
+<dl class="dos teclado"><dt>W S</dt><dd>pedalear o acelerar, frenar</dd><dt>A D</dt><dd>girar</dd><dt>Mayús</dt><dd>esprintar o correr</dd><dt>Espacio</dt><dd>freno de mano, frenada fuerte, saltar</dd><dt>Ratón</dt><dd>mirar alrededor</dd><dt>Q</dt><dd>mirar atrás</dd><dt>H</dt><dd>timbre o claxon</dd><dt>M</dt><dd>plano y destinos</dd><dt>1 2 3</dt><dd>bici, coche, a pie</dd><dt>G</dt><dd>paseo automático por la ruta</dd><dt>C</dt><dd>cambiar de cámara</dd><dt>R</dt><dd>volver a la calzada</dd><dt>T</dt><dd>adelantar una hora</dd><dt>N</dt><dd>quitar el sonido</dd><dt>+ −</dt><dd>volumen</dd><dt>Esc</dt><dd>pausa</dd></dl><p class="teclado">También valen las flechas y un mando de juego.</p>
+<dl class="dedos"><dt>La barra de la izquierda</dt><dd>Mueve el mando a un lado o a otro para girar. Al soltarlo vuelve al centro.</dd><dt>Pedal y freno</dt><dd>Mientras los tengas pulsados.</dd><dt>La velocidad</dt><dd>Tócala para abrir el plano y cambiar de destino.</dd><dt>La calle</dt><dd>Arrastra con el dedo para mirar alrededor.</dd></dl><button class="verde">Volver</button></section>
+<section class="libro" id="fuentes" role="dialog" aria-label="Fuentes" hidden><h1>Fuentes</h1>
+<dl><dt>Calles y acequias</dt><dd>© colaboradores de OpenStreetMap y Overture Maps (ODbL)</dd><dt>Direcciones</dt><dd>OpenAddresses vía Overture Maps (CC BY 4.0)</dd><dt>Edificios</dt><dd>Dirección General del Catastro a través de EUBUCCO v0.1, Overture Maps y TUM GlobalBuildingAtlas (CC BY-NC)</dd><dt>Rasgos de fachada</dt><dd>Dirección General del Catastro y fotos de calle de colaboradores de Mapillary y Wikimedia Commons (CC BY-SA)</dd><dt>Árboles</dt><dd>Meta/WRI</dd><dt>Relieve</dt><dd>IGN España, Copernicus y Mapterhorn</dd><dt>Vista aérea</dt><dd>PNOA © Instituto Geográfico Nacional (CC BY 4.0) y Copernicus Sentinel-2</dd><dt>Meteorología</dt><dd>Open-Meteo</dd><dt>Letra</dt><dd>Signika, de Anna Giedryś (SIL Open Font License)</dd></dl><p>Calles, edificios y árboles están en su sitio. Las fachadas son aproximadas; la gente y los coches, inventados.</p><button class="verde">Volver</button></section>
+<script type="module" src="./js/main.js"></script>
+</body></html>

@@ -1,0 +1,10 @@
+/data/
+/shots/
+node_modules/
+/pub/
+__pycache__/
+/docs/ui/*/capturas/
+/docs/ui/a/img/
+/docs/ui/b/f/
+/pipeline/*.jpg
+/pipeline/*.png

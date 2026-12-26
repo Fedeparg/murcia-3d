@@ -1,0 +1,2 @@
+m.go();await ir(700,-500,20);const o=[];const n=()=>{const g=m.W.ground(m.me.x,m.me.y).h,z=m.me.kind==='coche'?m.me.p.y-m.me.cg:m.me.z;return {opt:m.opt.modo,me:m.me.kind,x:+m.me.x.toFixed(1),y:+m.me.y.toFixed(1),sobre:+(z-g).toFixed(2),cam:+(m.cam.position.y-g).toFixed(2)}};
+o.push(['ini',n()]);for(const k of ['coche','pie','bici','pie','coche','bici']){const b=document.querySelector('[data-op=modo] button[value='+k+']');b.click();await sim(1.5);o.push([k,n()])}return o;
